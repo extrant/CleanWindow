@@ -1,0 +1,72 @@
+{
+  "Plugin.Name": "CleanWindow",
+  "Plugin.Punchline": "纯净游戏窗口 — 为 OBS 提供无注入画面",
+  "Plugin.Description": "创建一个独立的系统级预览窗口，将纯净的游戏画面（可选含/不含 UI）输出给 OBS 捕获。支持隐身模式。",
+
+  "Command.Name": "/cleanwindow",
+  "Command.Help": "切换 CleanWindow 设置面板。子指令: capture, ui, window, stealth",
+
+  "Window.MainTitle": "CleanWindow###CleanWindowMain",
+  "Window.PreviewTitle": "纯净预览###CleanWindowPreview",
+
+  "Tab.Capture": "画面捕获",
+  "Tab.Window": "预览窗口",
+  "Tab.Advanced": "高级",
+  "Tab.About": "关于",
+
+  "Section.Capture": "捕获设置",
+  "Section.Window": "预览窗口设置",
+  "Section.Stealth": "隐身模式",
+  "Section.Advanced": "高级缓冲区索引",
+  "Section.Status": "状态",
+  "Section.About": "关于 CleanWindow",
+
+  "Toggle.EnableCapture": "启用画面捕获",
+  "Toggle.EnableCapture.Desc": "挂钩游戏的 Present 调用以捕获纯净画面。",
+  "Toggle.IncludeGameUI": "包含游戏 UI",
+  "Toggle.IncludeGameUI.Desc": "捕获包含 UI 元素的游戏画面。取消勾选则仅捕获场景画面。",
+  "Toggle.ExternalWindow": "创建系统预览窗口",
+  "Toggle.ExternalWindow.Desc": "创建一个独立的操作系统级窗口，供 OBS 捕获。",
+  "Toggle.InGamePreview": "显示游戏内预览",
+  "Toggle.InGamePreview.Desc": "在游戏内显示一个预览窗口（ImGui 叠加层）。",
+  "Toggle.StealthMode": "隐身模式",
+  "Toggle.StealthMode.Desc": "将预览窗口从任务栏和 Alt+Tab 中隐藏。OBS 仍可捕获该窗口。",
+  "Toggle.Maximized": "保持最大化",
+  "Toggle.Maximized.Desc": "创建预览窗口时自动最大化，并在样式刷新时保持最大化状态。",
+  "Toggle.ClickThrough": "鼠标穿透",
+  "Toggle.ClickThrough.Desc": "鼠标点击将穿透预览窗口。",
+
+  "Label.WindowTitle": "窗口标题",
+  "Label.WindowTitle.Desc": "预览窗口显示的标题。使用一个独特的名称以便在 OBS 中轻松选择窗口。",
+  "Label.WindowOpacity": "窗口不透明度",
+  "Label.WindowOpacity.Desc": "控制预览窗口的透明度。数值越低，窗口在屏幕上越难看到。OBS 在大多数不透明度级别下仍应能捕获完整内容。",
+  "Label.BufferIndexWithUI": "缓冲区索引（含 UI）",
+  "Label.BufferIndexWithoutUI": "缓冲区索引（不含 UI）",
+  "Label.BufferIndex.Hint": "参考值：含 UI = 11，不含 UI = 9。游戏更新后可能需要调整。",
+  "Label.Language": "语言",
+
+  "Status.CaptureResolution": "捕获分辨率",
+  "Status.CaptureState": "捕获状态",
+  "Status.WindowHandle": "窗口句柄",
+  "Status.Active": "运行中",
+  "Status.Inactive": "已停止",
+  "Status.Waiting": "等待游戏画面...",
+  "Status.Running": "运行中",
+  "Status.Stopped": "已停止",
+  "Status.NoTexture": "无可用纹理",
+  "Status.WindowNotCreated": "窗口未创建",
+
+  "Button.OpenSettings": "设置",
+  "Button.Close": "关闭",
+  "Button.Apply": "应用",
+
+  "Hint.ObsCapture": "在 OBS 中添加一个“窗口捕获”源，然后按标题选择预览窗口。",
+  "Hint.StealthActive": "隐身模式已激活。窗口已从任务栏隐藏，但仍可被 OBS 捕获。",
+  "Hint.StealthOpacityWarning": "不透明度低于 255。已启用分层窗口模式，这可能导致 OBS 窗口捕获无法捕获此窗口。将不透明度设为 255 以获得最佳 OBS 兼容性。",
+  "Hint.BufferIndexWarning": "不正确的缓冲区索引可能导致空白或错误的捕获。",
+
+  "About.Version": "版本",
+  "About.Author": "作者",
+  "About.Description": "CleanWindow 是一个 Dalamud 插件，可创建一个纯净的、可被 OBS 捕获的游戏窗口，支持隐身模式。",
+  "About.License": "基于 AGPL-3.0-or-later 许可证"
+}

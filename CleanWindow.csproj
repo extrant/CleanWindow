@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Dalamud.CN.NET.Sdk/15.0.0">
+	<PropertyGroup>
+		<Version>1.0.0.3</Version>
+		<Description>A Dalamud plugin that creates a clean game window for OBS capture, supporting stealth mode.</Description>
+		<PackageProjectUrl>https://github.com/extrant/CleanWindow</PackageProjectUrl>
+		<PackageLicenseExpression>AGPL-3.0-or-later</PackageLicenseExpression>
+		<IsPackable>false</IsPackable>
+		<TargetFramework>net10.0-windows7.0</TargetFramework>
+		<Platforms>x64</Platforms>
+		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+		<LangVersion>latest</LangVersion>
+		<Nullable>enable</Nullable>
+	</PropertyGroup>
+	<ItemGroup>
+		<Content Include="CleanWindow.json" />
+		<EmbeddedResource Include="loc\en.json">
+			<LogicalName>CleanWindow.loc.en.json</LogicalName>
+		</EmbeddedResource>
+		<EmbeddedResource Include="loc\zh.json">
+			<LogicalName>CleanWindow.loc.zh.json</LogicalName>
+		</EmbeddedResource>
+	</ItemGroup>
+	<!-- TerraFX.Interop.Windows is provided by the Dalamud framework; do not export it. -->
+	<ItemGroup>
+		<Reference Include="TerraFX.Interop.Windows" Private="false" />
+	</ItemGroup>
+</Project>

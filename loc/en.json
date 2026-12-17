@@ -1,0 +1,72 @@
+{
+  "Plugin.Name": "CleanWindow",
+  "Plugin.Punchline": "Clean Game Window for OBS Capture",
+  "Plugin.Description": "Creates a standalone system-level preview window that outputs clean game footage (with or without UI) for OBS capture. Supports stealth mode.",
+
+  "Command.Name": "/cleanwindow",
+  "Command.Help": "Toggle the CleanWindow settings panel. Subcommands: capture, ui, window, stealth",
+
+  "Window.MainTitle": "CleanWindow###CleanWindowMain",
+  "Window.PreviewTitle": "Clean Preview###CleanWindowPreview",
+
+  "Tab.Capture": "Capture",
+  "Tab.Window": "Preview Window",
+  "Tab.Advanced": "Advanced",
+  "Tab.About": "About",
+
+  "Section.Capture": "Capture Settings",
+  "Section.Window": "Preview Window Settings",
+  "Section.Stealth": "Stealth Mode",
+  "Section.Advanced": "Advanced Buffer Indices",
+  "Section.Status": "Status",
+  "Section.About": "About CleanWindow",
+
+  "Toggle.EnableCapture": "Enable Frame Capture",
+  "Toggle.EnableCapture.Desc": "Hook the game's Present call to capture clean frames.",
+  "Toggle.IncludeGameUI": "Include Game UI",
+  "Toggle.IncludeGameUI.Desc": "Capture the game frame WITH UI elements. Uncheck for a pure scene-only capture.",
+  "Toggle.ExternalWindow": "Create System Preview Window",
+  "Toggle.ExternalWindow.Desc": "Create a separate OS-level window that OBS can capture.",
+  "Toggle.InGamePreview": "Show In-Game Preview",
+  "Toggle.InGamePreview.Desc": "Display a preview window inside the game (ImGui overlay).",
+  "Toggle.StealthMode": "Stealth Mode",
+  "Toggle.StealthMode.Desc": "Hide the preview window from the taskbar and Alt+Tab. OBS can still capture it.",
+  "Toggle.Maximized": "Keep Maximized",
+  "Toggle.Maximized.Desc": "Maximize the preview window on creation and keep it maximized on style refresh.",
+  "Toggle.ClickThrough": "Click-Through",
+  "Toggle.ClickThrough.Desc": "Mouse clicks pass through the preview window.",
+
+  "Label.WindowTitle": "Window Title",
+  "Label.WindowTitle.Desc": "The title shown on the preview window. Use a unique name for easy OBS window selection.",
+  "Label.WindowOpacity": "Window Opacity",
+  "Label.WindowOpacity.Desc": "Controls preview window transparency. Lower values make the window harder to see on screen. OBS should still capture full content at most opacity levels.",
+  "Label.BufferIndexWithUI": "Buffer Index (With UI)",
+  "Label.BufferIndexWithoutUI": "Buffer Index (Without UI)",
+  "Label.BufferIndex.Hint": "Reference values: With UI = 11, Without UI = 9. Adjust if the game updates.",
+  "Label.Language": "Language",
+
+  "Status.CaptureResolution": "Capture Resolution",
+  "Status.CaptureState": "Capture State",
+  "Status.WindowHandle": "Window Handle",
+  "Status.Active": "Active",
+  "Status.Inactive": "Inactive",
+  "Status.Waiting": "Waiting for game frame...",
+  "Status.Running": "Running",
+  "Status.Stopped": "Stopped",
+  "Status.NoTexture": "No texture available",
+  "Status.WindowNotCreated": "Window not created",
+
+  "Button.OpenSettings": "Settings",
+  "Button.Close": "Close",
+  "Button.Apply": "Apply",
+
+  "Hint.ObsCapture": "In OBS, add a \"Window Capture\" source and select the preview window by its title.",
+  "Hint.StealthActive": "Stealth mode is active. The window is hidden from the taskbar but still capturable by OBS.",
+  "Hint.StealthOpacityWarning": "Opacity is below 255. Layered window mode is active, which may prevent OBS Window Capture from capturing this window. Set opacity to 255 for best OBS compatibility.",
+  "Hint.BufferIndexWarning": "Incorrect buffer indices may result in blank or incorrect captures.",
+
+  "About.Version": "Version",
+  "About.Author": "Author",
+  "About.Description": "CleanWindow is a Dalamud plugin that creates a clean, OBS-capturable game window with optional stealth mode.",
+  "About.License": "Licensed under AGPL-3.0-or-later"
+}
