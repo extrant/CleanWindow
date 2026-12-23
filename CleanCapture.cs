@@ -1,5 +1,4 @@
 using System;
-using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
@@ -27,6 +26,10 @@ public sealed unsafe class CleanCapture : IDisposable
 
     private delegate int PresentDelegate(IntPtr swapChainPtr, int syncInterval, int flags);
     private Hook<PresentDelegate>? _presentHook;
+
+    // Set once the hook was attempted or the capture was disposed; guarded by _hookLock.
+    private readonly object _hookLock = new();
+    private bool _hookInitialized;
 
     private readonly RenderTargetManager* _renderTargetManager;
 
@@ -81,8 +84,9 @@ public sealed unsafe class CleanCapture : IDisposable
         _framework = framework;
         _log = log;
         _renderTargetManager = RenderTargetManager.Instance();
+
+        // The Present hook is installed by the first update that sees the game's swap chain.
         _framework.Update += OnFrameworkUpdate;
-        InitializeHook();
     }
 
     // ── Main Swap Chain Tracking ──────────────────────────────────
@@ -102,6 +106,9 @@ public sealed unsafe class CleanCapture : IDisposable
         {
             Volatile.Write(ref _gameSwapChain, address);
             _log.Debug($"[CleanWindow] Game swap chain: 0x{address:X}");
+
+            if (address != 0)
+                InitializeHook(address);
         }
     }
 
@@ -229,57 +236,42 @@ public sealed unsafe class CleanCapture : IDisposable
 
     // ── Hook Initialization ───────────────────────────────────────
 
-    private void InitializeHook()
+    // DXGI Present is the ninth IDXGISwapChain vtable entry.
+    private const int PresentVtableIndex = 8;
+
+    /// <summary>
+    /// Hooks Present at the address found in the game's own swap chain.
+    /// </summary>
+    /// <remarks>
+    /// Runs once, on the framework thread. Do not go back to reading the address from a temporary
+    /// device and swap chain: releasing one on the plugin loading thread runs ReShade add-on
+    /// callbacks there, which can deadlock against the game thread presenting a frame (seen with
+    /// ReshadeEffectShaderToggler: each thread held the lock the other one needed).
+    /// </remarks>
+    /// <param name="gameSwapChain">The game's main swap chain.</param>
+    private void InitializeHook(nint gameSwapChain)
     {
-        DXGI_SWAP_CHAIN_DESC desc = default;
-        desc.BufferDesc.Width = 32;
-        desc.BufferDesc.Height = 32;
-        desc.BufferDesc.Format = DXGI_FORMAT.DXGI_FORMAT_R8G8B8A8_UNORM;
-        desc.BufferDesc.RefreshRate.Numerator = 60;
-        desc.BufferDesc.RefreshRate.Denominator = 1;
-        desc.SampleDesc.Count = 1;
-        desc.SampleDesc.Quality = 0;
-        desc.BufferUsage = DXGI.DXGI_USAGE_RENDER_TARGET_OUTPUT;
-        desc.BufferCount = 1;
-        desc.OutputWindow = (HWND)Process.GetCurrentProcess().MainWindowHandle;
-        desc.Windowed = BOOL.TRUE;
-        desc.SwapEffect = DXGI_SWAP_EFFECT.DXGI_SWAP_EFFECT_DISCARD;
-
-        IDXGISwapChain* dummySwapChain = null;
-        ID3D11Device* dummyDevice = null;
-        ID3D11DeviceContext* dummyContext = null;
-        var featureLevel = D3D_FEATURE_LEVEL.D3D_FEATURE_LEVEL_11_0;
-        var hr = DirectX.D3D11CreateDeviceAndSwapChain(
-            null,
-            D3D_DRIVER_TYPE.D3D_DRIVER_TYPE_HARDWARE,
-            default,
-            (uint)D3D11_CREATE_DEVICE_FLAG.D3D11_CREATE_DEVICE_BGRA_SUPPORT,
-            &featureLevel,
-            1,
-            D3D11.D3D11_SDK_VERSION,
-            &desc,
-            &dummySwapChain,
-            &dummyDevice,
-            null,
-            &dummyContext);
-
-        if (hr < 0 || dummySwapChain == null)
+        lock (_hookLock)
         {
-            _log.Error("[CleanWindow] Failed to create dummy SwapChain for hooking.");
-            if (dummyContext != null) dummyContext->Release();
-            if (dummyDevice != null) dummyDevice->Release();
-            return;
+            if (_hookInitialized)
+                return;
+
+            // One attempt only, so that a failure is not repeated every frame.
+            _hookInitialized = true;
+
+            try
+            {
+                var vtable = *(nint**)gameSwapChain;
+                var presentPtr = vtable[PresentVtableIndex];
+                _presentHook = _interopProvider.HookFromAddress<PresentDelegate>(presentPtr, PresentDetour);
+                _presentHook.Enable();
+                _log.Information($"[CleanWindow] Present hook initialized @0x{presentPtr:X}");
+            }
+            catch (Exception ex)
+            {
+                _log.Error(ex, "[CleanWindow] Failed to hook Present.");
+            }
         }
-
-        var vtable = *(void***)dummySwapChain;
-        var presentPtr = (IntPtr)vtable[8];
-        dummyContext->Release();
-        dummySwapChain->Release();
-        dummyDevice->Release();
-
-        _presentHook = _interopProvider.HookFromAddress<PresentDelegate>(presentPtr, PresentDetour);
-        _presentHook.Enable();
-        _log.Information($"[CleanWindow] Present hook initialized @0x{presentPtr.ToInt64():X}");
     }
 
     // ── Present Detour ────────────────────────────────────────────
@@ -689,6 +681,11 @@ void CSMain(uint3 dispatchThreadID : SV_DispatchThreadID)
     {
         _captureRequested = false;
         _framework.Update -= OnFrameworkUpdate;
+
+        // An update already in progress must not install the hook after this point.
+        lock (_hookLock)
+            _hookInitialized = true;
+
         Volatile.Write(ref _gameSwapChain, 0);
         _presentHook?.Disable();
         _presentHook?.Dispose();

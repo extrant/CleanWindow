@@ -30,7 +30,7 @@ https://raw.githubusercontent.com/extrant/DalamudPlugins/main/pluginmaster.json
 
 ## 多交换链兼容
 
-`Present` Hook 由进程内所有 DXGI 交换链共用（CleanWindow 自己的预览窗口、插帧输出、ImGui 多视口等）。从 1.0.0.3 起，插件在框架更新时记录 `Device.Instance()->SwapChain->DXGISwapChain`，只对游戏主交换链执行抓帧；所有交换链的原始 `Present` 照常转发一次，参数和返回值不变。
+`Present` Hook 由进程内所有 DXGI 交换链共用（CleanWindow 自己的预览窗口、插帧输出、ImGui 多视口等）。从 1.0.0.3 起，插件在框架更新时记录 `Device.Instance()->SwapChain->DXGISwapChain`，只对游戏主交换链执行抓帧；所有交换链的原始 `Present` 照常转发一次，参数和返回值不变。从 1.0.0.4 起，`Present` 的地址也从这个主交换链读取，不再创建临时设备和交换链，避免加载插件时与 ReShade 插件互相等锁而卡死。
 
 ## 构建
 
